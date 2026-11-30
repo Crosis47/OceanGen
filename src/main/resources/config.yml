@@ -1,0 +1,330 @@
+# Settings are captured per world at first initialization.
+# Reload applies to future worlds. See README.md for intentional changes to saved worlds.
+defaults:
+  # First block of air, so vanilla sea level 63 gives water at Y=62.
+  sea-level: 63
+
+  terrain:
+    # Depth is the number of water blocks above the base seabed.
+    # At least 4 blocks deep. Leave at least 6 blocks above the world minimum.
+    minimum-depth: 15
+    maximum-depth: 100
+    # Horizontal scale in blocks and amplitude of seabed detail.
+    noise-scale: 256
+    terrain-roughness: 1.0
+    trenches:
+      enabled: true
+      # Fractional width of the noise bands used to form elongated trenches.
+      frequency: 0.15
+      strength: 1.0
+
+  biomes:
+    # Approximate radius of biome regions in blocks. Weights are relative.
+    # Assign 0 to disable a biome. At least one weight must be positive.
+    scale: 1024
+    weights:
+      OCEAN: 25
+      DEEP_OCEAN: 25
+      WARM_OCEAN: 10
+      LUKEWARM_OCEAN: 10
+      DEEP_LUKEWARM_OCEAN: 10
+      COLD_OCEAN: 10
+      DEEP_COLD_OCEAN: 10
+      FROZEN_OCEAN: 0
+      DEEP_FROZEN_OCEAN: 0
+
+  generation:
+    bedrock: true
+    ores: true
+    caves: true
+    # Enables vanilla's local aquifers for carvers. Requires caves.
+    aquifers: true
+
+  decorations:
+    kelp: true
+    # Includes tall seagrass.
+    seagrass: true
+    coral-reefs: true
+    # Controls standalone sea-pickle patches and pickles attached to reefs.
+    sea-pickles: true
+
+  structures:
+    # The world must also have vanilla structure generation enabled.
+    # Individual starts are rejected when their templates lack clearance.
+    ocean-monuments: true
+    ocean-ruins: true
+    shipwrecks: true
+
+  # These four sections can also be set inside a profile or world override.
+  hub:
+    # Adds the reef and/or exclusions around an existing build.
+    enabled: false
+    center:
+      # Hub center in world blocks, each from -29999984 through 29999984.
+      x: 0
+      z: 0
+    reef:
+      # Toggle the reef independently of the hub exclusions.
+      enabled: true
+      # Nominal reef radius, 8–4096 blocks. The outline varies with irregularity.
+      radius: 96
+      # At least 4 and at most 64 water blocks over the reef shelf, shallow to deep.
+      min-depth: 4
+      max-depth: 10
+      # Blend length beyond the shelf, 4–4096 blocks. Longer gives gentler slopes.
+      transition-distance: 160
+      # Vanilla ocean biome names for the shelf and the blend band respectively.
+      biome: WARM_OCEAN
+      transition-biome: LUKEWARM_OCEAN
+      terrain:
+        # Horizontal scale of relief and boundary noise, 4–1024 blocks. Higher gives larger features.
+        noise-scale: 32
+        # Peak variation in depth, 0–32 blocks, clamped to the configured depth range.
+        noise-amplitude: 3
+        # Maximum fractional radius change, 0–0.6. Zero gives a circular shelf.
+        boundary-irregularity: 0.25
+      decorations:
+        # Controls each type independently. Density is a 0–4 multiplier on that type's
+        # attempt rate. Zero and enabled:false both suppress that type. See the README for rates.
+        coral:
+          enabled: true
+          density: 1.0
+        coral-fans:
+          enabled: true
+          density: 1.0
+        sea-pickles:
+          enabled: true
+          density: 0.5
+        seagrass:
+          enabled: true
+          density: 0.5
+        kelp:
+          enabled: false
+          density: 0.0
+    exclusions:
+      # Each radius is 0–8192 blocks from the hub center. Zero disables that exclusion.
+      # The entire candidate footprint must clear its exclusion, including satellites or island slopes.
+      structures-radius: 256
+      floating-islands-radius: 256
+      surface-islands-radius: 256
+
+  biome-overrides:
+    # Apply the regions below only to newly generated biome cells.
+    enabled: false
+    # Up to 128 named regions. A profile or world regions map replaces this map.
+    regions:
+      hub-island:
+        # Toggle this region only.
+        enabled: true
+        # A registered biome name or namespace:path key.
+        biome: FOREST
+        # RECTANGLE uses axis-aligned half widths. ELLIPSE uses both radii. CIRCLE requires equal radii.
+        shape: RECTANGLE
+        # Center in world blocks, each from -29999984 through 29999984.
+        center-x: 0
+        center-z: 0
+        # Horizontal half widths or radii, 1–65536 blocks.
+        radius-x: 32
+        radius-z: 48
+        # Inclusive range within the world's build limits. The minimum should clear the sea
+        # by several blocks to account for Minecraft's 4-block biome cells and edge blending.
+        min-y: 64
+        max-y: 160
+        # Integer -100000–100000. Higher wins. Equal priorities use alphabetical region IDs.
+        priority: 100
+
+  floating-islands:
+    # Generate independent landmasses above the water.
+    enabled: false
+    distribution:
+      # One possible main island per square of 128–8192 blocks per side.
+      region-size: 512
+      # Probability of proposing a main island in each region, 0–1. Exclusions may reject it.
+      generation-chance: 0.35
+      # Minimum distance between main island centers, 0 to twice region-size.
+      minimum-separation: 192
+      # Keep the complete cluster this many blocks away from origin, from 0 to 29999984.
+      minimum-distance-from-origin: 256
+      # If enabled, a cluster can overlap a surface island horizontally when vertically clear.
+      allow-above-surface-islands: false
+      # Up to 128 named circles. Example: market: {center-x: 100, center-z: -60, radius: 160}
+      # Centers use world block coordinates. Radius is 1–8192 blocks. A nearer/larger zone rejects more clusters.
+      exclusion-zones: {}
+    dimensions:
+      # Nominal main-island radii in blocks, 4–192, before the outline is perturbed.
+      min-radius: 12
+      max-radius: 48
+      # Central rock thickness in blocks, 3–112, before taper and clearance clipping.
+      min-thickness: 12
+      max-thickness: 32
+      # Limits for rock surface elevations within build height. Relief is clipped to the range.
+      min-surface-y: 95
+      max-surface-y: 180
+      # Lowest rock block is at least this many blocks above sea-level, 1–192. Waterfalls can bridge the gap.
+      minimum-ocean-clearance: 16
+    shape:
+      # Horizontal and vertical noise scale in blocks, 4–512. Larger values smooth local details.
+      noise-scale: 32
+      # Maximum fractional radius variation, 0–0.65. Increase for stronger lobes and inlets.
+      horizontal-irregularity: 0.35
+      # Strength of 3D underside deformation, 0–0.75 of central thickness.
+      vertical-irregularity: 0.25
+      # Maximum local relief above or below the reference top, 0–32 blocks.
+      surface-height-variation: 8
+      # Taper strength, 0–1. Larger values pull the underside into a narrower rock mass.
+      underside-taper: 0.75
+    satellite-islands:
+      # Allow a generated main island to propose a cluster of satellites.
+      enabled: true
+      # Probability per accepted main island, 0–1.
+      generation-chance: 0.35
+      # Requested satellites, 0–8. A candidate can be skipped if it cannot fit.
+      min-count: 1
+      max-count: 4
+      # Nominal satellite radius, 2–32 blocks.
+      min-radius: 3
+      max-radius: 10
+      # Separation from the main island's maximum outline to the satellite outline, 0–128 blocks.
+      min-distance: 8
+      max-distance: 24
+    waterfalls:
+      # Allow waterfalls on main floating islands.
+      enabled: false
+      # Chance per main island, 0–1. Satellites do not roll waterfalls.
+      generation-chance: 0.15
+      # Maximum waterfalls on a selected island, 1–4. Requires a usable edge for each.
+      max-per-island: 1
+    decorations:
+      # Enable each category individually. Biome features include shrubs, ferns, cacti or bamboo where appropriate.
+      trees: true
+      flowers: true
+      grass: true
+      biome-features: true
+    biomes:
+      # Registered biome names or keys with relative weights, 0–1000000. Zero disables a choice.
+      weights:
+        PLAINS: 20
+        FOREST: 30
+        FLOWER_FOREST: 20
+        CHERRY_GROVE: 20
+        BIRCH_FOREST: 10
+
+  surface-islands:
+    # Grow land from the existing ocean floor.
+    enabled: false
+    distribution:
+      # One possible island per square of 128–8192 blocks per side.
+      region-size: 1024
+      # Proposal probability per region, 0–1. Exclusions and spacing may reject it.
+      generation-chance: 0.25
+      # Minimum distance between centers, 0 to twice region-size.
+      minimum-separation: 384
+      # Keep the complete island and its slopes this many blocks from origin, from 0 to 29999984.
+      minimum-distance-from-origin: 256
+      # Up to 128 named circles. Example: harbor: {center-x: 200, center-z: 80, radius: 96}
+      # Centers use world block coordinates. Radius is 1–8192 blocks.
+      exclusion-zones: {}
+    dimensions:
+      # Nominal waterline radius in blocks, 4–256 before shape irregularity.
+      min-radius: 16
+      max-radius: 96
+      # Summit range, 1–192 blocks above the top water block. Local relief stays within the maximum.
+      min-height-above-sea-level: 4
+      max-height-above-sea-level: 32
+    terrain:
+      # Noise scale in blocks, 4–512. Larger values broaden hills and coastal features.
+      noise-scale: 48
+      # Maximum fractional radius variation, 0–0.65. Higher values make the coastline more irregular.
+      shape-irregularity: 0.35
+      # Maximum additional summit variation, 0–64 blocks. It fades out towards the shore.
+      height-variation: 8
+      # Width of the underwater blend beyond the coast, 4–192 blocks. Increase for gentler slopes.
+      underwater-slope-distance: 32
+    beaches:
+      # Add a sandy strip inside the coastline where it is low enough.
+      enabled: true
+      # Range of beach widths in blocks, 1–64.
+      min-width: 3
+      max-width: 10
+    cliffs:
+      # Opt in to steep, exposed sections along some coasts.
+      enabled: false
+      # Probability per island, 0–1. Zero disables cliffs.
+      generation-chance: 0.15
+    reefs:
+      # Add a shallow shelf around compatible coasts.
+      enabled: true
+      # Nominal shelf distance beyond the shoreline, 4–128 blocks, with a blended outer part.
+      radius-extension: 24
+      # Shelf target depths measured in water blocks, 4–64. The shore and ocean blend can differ.
+      min-depth: 4
+      max-depth: 12
+      # Limit shelves to tropical land biomes such as jungle, beach, savanna and mangrove.
+      warm-biomes-only: true
+    decorations:
+      # Enable each category independently, with vegetation selected from the land biome.
+      trees: true
+      flowers: true
+      grass: true
+      biome-features: true
+    biomes:
+      # Registered biome names or keys with relative weights, 0–1000000. Zero disables a choice.
+      weights:
+        PLAINS: 20
+        FOREST: 30
+        FLOWER_FOREST: 10
+        JUNGLE: 20
+        CHERRY_GROVE: 10
+        BEACH: 10
+
+# Profiles inherit defaults. Any supplied weights map replaces the inherited map.
+profiles:
+  default: {}
+
+  warm:
+    biomes:
+      weights:
+        WARM_OCEAN: 60
+        LUKEWARM_OCEAN: 25
+        DEEP_LUKEWARM_OCEAN: 15
+
+  deep:
+    terrain:
+      minimum-depth: 40
+      maximum-depth: 110
+      trenches:
+        strength: 1.5
+
+  cold:
+    biomes:
+      weights:
+        COLD_OCEAN: 40
+        DEEP_COLD_OCEAN: 60
+
+  flat:
+    terrain:
+      minimum-depth: 40
+      maximum-depth: 40
+      trenches:
+        enabled: false
+
+  barren:
+    decorations:
+      kelp: false
+      seagrass: false
+      coral-reefs: false
+      sea-pickles: false
+    structures:
+      ocean-monuments: false
+      ocean-ruins: false
+      shipwrecks: false
+
+# Use the exact Bukkit world name printed by /oceangen info.
+# An explicit generator ID takes precedence over a world's profile here.
+# Example
+# worlds:
+#   ocean:
+#     profile: warm
+#     terrain:
+#       minimum-depth: 22
+worlds: {}

@@ -1,0 +1,12 @@
+name: OceanGenProbe
+version: '1'
+main: io.github.oceangen.integration.OceanGenProbe
+api-version: '26.3'
+depend: [OceanGen]
+commands:
+  oceangenprobe:
+    permission: oceangenprobe.run
+    usage: /oceangenprobe <world> <centerChunkX> <centerChunkZ> <radiusInChunks>
+permissions:
+  oceangenprobe.run:
+    default: op

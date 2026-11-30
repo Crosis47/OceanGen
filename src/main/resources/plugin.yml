@@ -1,0 +1,27 @@
+name: OceanGen
+version: '${project.version}'
+main: io.github.oceangen.OceanGen
+api-version: '26.3'
+load: STARTUP
+description: Generates continuous oceans with natural underwater terrain.
+commands:
+  oceangen:
+    description: View OceanGen profiles and world settings or reload the configuration.
+    usage: /oceangen <help|profiles|info [world]|reload>
+permissions:
+  oceangen.admin:
+    description: Grants all OceanGen administrative commands.
+    default: op
+    children:
+      oceangen.command.help: true
+      oceangen.command.profiles: true
+      oceangen.command.info: true
+      oceangen.command.reload: true
+  oceangen.command.help:
+    default: false
+  oceangen.command.profiles:
+    default: false
+  oceangen.command.info:
+    default: false
+  oceangen.command.reload:
+    default: false
